@@ -1077,8 +1077,8 @@ void PBR_Renderer::CreateSignature()
 
     if (m_Settings.EnableInstanceTransforms)
     {
-        SignatureDesc.AddResource(SHADER_TYPE_VERTEX, "g_GltfInstances", SHADER_RESOURCE_TYPE_BUFFER_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE);
-        SignatureDesc.AddResource(SHADER_TYPE_VERTEX, "g_GltfNodeTransforms", SHADER_RESOURCE_TYPE_BUFFER_SRV, SHADER_RESOURCE_VARIABLE_TYPE_MUTABLE);
+        SignatureDesc.AddResource(SHADER_TYPE_VERTEX, "g_GltfInstances", SHADER_RESOURCE_TYPE_BUFFER_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC);
+        SignatureDesc.AddResource(SHADER_TYPE_VERTEX, "g_GltfNodeTransforms", SHADER_RESOURCE_TYPE_BUFFER_SRV, SHADER_RESOURCE_VARIABLE_TYPE_DYNAMIC);
     }
 
     std::unordered_set<std::string> Samplers;
