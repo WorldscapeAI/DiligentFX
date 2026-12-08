@@ -838,22 +838,24 @@ void GLTF_PBR_Renderer::Render(IDeviceContext*              pCtx,
 
                 IShaderResourceBinding* const pSRB = pModelBindings->MaterialSRB[primitive.MaterialId];
                 VERIFY(pSRB != nullptr, "Unable to find SRB for GLTF material.");
-                if (RenderParams.InstanceSlotBuffer != nullptr)
-                {
-                    IShaderResourceVariable* const pInstances =
-                        pSRB->GetVariableByName(SHADER_TYPE_VERTEX, "g_GltfInstances");
-                    VERIFY(pInstances != nullptr, "Instance transform SRV is missing from the GLTF PBR signature.");
-                    pInstances->Set(RenderParams.InstanceTransforms);
-
-                    IShaderResourceVariable* const pNodeTransforms =
-                        pSRB->GetVariableByName(SHADER_TYPE_VERTEX, "g_GltfNodeTransforms");
-                    VERIFY(pNodeTransforms != nullptr, "Instance node transform SRV is missing from the GLTF PBR signature.");
-                    VERIFY(RenderParams.InstanceNodeTransforms != nullptr,
-                        "Instance node transform SRV was not supplied to the GLTF PBR renderer.");
-                    pNodeTransforms->Set(RenderParams.InstanceNodeTransforms);
-                }
                 if (pCurrSRB != pSRB)
                 {
+                    // Dynamic variables bump the SRB's cache revision on every Set(), so they are bound
+                    // only immediately before the commit that publishes them.
+                    if (RenderParams.InstanceSlotBuffer != nullptr)
+                    {
+                        IShaderResourceVariable* const pInstances =
+                            pSRB->GetVariableByName(SHADER_TYPE_VERTEX, "g_GltfInstances");
+                        VERIFY(pInstances != nullptr, "Instance transform SRV is missing from the GLTF PBR signature.");
+                        pInstances->Set(RenderParams.InstanceTransforms);
+
+                        IShaderResourceVariable* const pNodeTransforms =
+                            pSRB->GetVariableByName(SHADER_TYPE_VERTEX, "g_GltfNodeTransforms");
+                        VERIFY(pNodeTransforms != nullptr, "Instance node transform SRV is missing from the GLTF PBR signature.");
+                        VERIFY(RenderParams.InstanceNodeTransforms != nullptr,
+                            "Instance node transform SRV was not supplied to the GLTF PBR renderer.");
+                        pNodeTransforms->Set(RenderParams.InstanceNodeTransforms);
+                    }
                     pCurrSRB = pSRB;
                     pCtx->CommitShaderResources(pSRB, RESOURCE_STATE_TRANSITION_MODE_VERIFY);
                 }
