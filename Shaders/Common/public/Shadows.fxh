@@ -94,7 +94,7 @@ CascadeSamplingInfo FindCascade(ShadowMapAttribs ShadowAttribs,
             iCascadeIdx++;
     }
 #else
-    [unroll]
+    // The bound depends on the runtime cascade count, so this cannot be unrolled; DXC (HLSL 2021) rejects [unroll] here.
     for(int i=0; i< ((ShadowAttribs.iNumCascades + 3)/4); ++i)
     {
         float4 f4CascadeZEnd = ShadowAttribs.f4CascadeCamSpaceZEnd[i];
